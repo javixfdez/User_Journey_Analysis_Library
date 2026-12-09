@@ -1,0 +1,6 @@
+cluster,size,share,conversion,patterns,top_entry,top_dropoff,p_reach_cart,example
+0,839,0.5593333333333333,0.0011918951132300357,view (100%); view > view (100%); view > <END> (100%),view (100%),view (34%),0.0,view > view > view
+1,329,0.21933333333333332,0.0060790273556231,view (100%); view > view (100%); view > <END> (100%),view (100%),view (35%),0.0,view > view > view
+2,163,0.10866666666666666,0.25766871165644173,addtocart (93%); view > addtocart (88%); addtocart > view (45%),view (94%),addtocart (43%),0.7122876114014492,view > addtocart > view > view > view > addtocart
+3,152,0.10133333333333333,0.0,view (100%); view > view (100%); view > <END> (100%),view (100%),view (30%),0.0,view > view > view
+4,17,0.011333333333333334,0.0,view > view (100%); view (100%); view > <END> (100%),view (100%),view (17%),0.0,view > view > view > view

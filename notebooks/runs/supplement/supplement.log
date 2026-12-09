@@ -1,0 +1,56 @@
+
+########## retailrocket: pool 197,460 sessions, conversion 2.78%
+B: {'dataset': 'retailrocket', 'pool': 197460, 'share_with_cart': np.float64(0.0961), 'P(convert|cart)': np.float64(0.2636), 'P(convert|no cart)': np.float64(0.0027), 'eta2 of cart-vs-no-cart': 0.2188}
+A:
+      dataset          variant  dup_groups  sessions_in_dup_groups  dup_groups_split  sessions_in_split_groups  sil_kgram  eta2_excess  stability  seconds
+retailrocket        alignment          29                   0.971             0.000                     0.000      0.524        0.030        NaN      NaN
+retailrocket      transitions          29                   0.971             0.000                     0.000      0.856        0.127        NaN      NaN
+retailrocket            gsdmm          29                   0.971             0.414                     0.924     -0.175        0.214        NaN      NaN
+retailrocket            sbert          29                   0.971             0.000                     0.000      0.623        0.074        NaN      NaN
+retailrocket gsdmm n_iter=100          29                   0.971             0.379                     0.922      0.024        0.221      0.199    8.553
+retailrocket gsdmm n_iter=300          29                   0.971             0.379                     0.922      0.020        0.216      0.951   25.490
+  C done: as in notebook, N=1500
+  C done: as in notebook, N=20000
+C (mean over 3 seeds):
+                                   k_found   eta2  eta2_random_p95  eta2_excess  sil_kgram  pattern_lift
+tokens         N     approach                                                                          
+as in notebook 1500  alignment        5.0  0.045            0.006        0.042      0.477         0.035
+                     transitions      5.0  0.153            0.006        0.150      0.865         0.077
+                     gsdmm            5.0  0.212            0.006        0.209     -0.148         0.098
+                     sbert            5.0  0.146            0.005        0.144      0.752         0.065
+               20000 transitions      5.0  0.145            0.000        0.144        NaN           NaN
+                     gsdmm            5.0  0.204            0.000        0.203        NaN           NaN
+                     sbert            5.0  0.211            0.000        0.211        NaN           NaN
+
+########## mkechinov: pool 124,884 sessions, conversion 8.60%
+B: {'dataset': 'mkechinov', 'pool': 124884, 'share_with_cart': np.float64(0.197), 'P(convert|cart)': np.float64(0.3794), 'P(convert|no cart)': np.float64(0.014), 'eta2 of cart-vs-no-cart': 0.2687}
+A:
+   dataset          variant  dup_groups  sessions_in_dup_groups  dup_groups_split  sessions_in_split_groups  sil_kgram  eta2_excess  stability  seconds
+mkechinov        alignment         125                   0.454             0.000                     0.000      0.061        0.004        NaN      NaN
+mkechinov      transitions         125                   0.454             0.000                     0.000      0.218       -0.001        NaN      NaN
+mkechinov            gsdmm         125                   0.454             0.008                     0.003      0.198        0.003        NaN      NaN
+mkechinov            sbert         125                   0.454             0.000                     0.000      0.166       -0.001        NaN      NaN
+mkechinov gsdmm n_iter=100         125                   0.454             0.000                     0.000      0.198        0.002      0.406     9.23
+mkechinov gsdmm n_iter=300         125                   0.454             0.000                     0.000      0.198        0.002      0.402    27.30
+  C done: as in notebook, N=1500
+  C done: as in notebook, N=20000
+  C done: action-level tokens, N=1500
+  C done: action-level tokens, N=20000
+C (mean over 3 seeds):
+                                        k_found   eta2  eta2_random_p95  eta2_excess  sil_kgram  pattern_lift
+tokens              N     approach                                                                          
+as in notebook      1500  alignment        5.0  0.006            0.005        0.003      0.101         0.228
+                          transitions      5.0  0.006            0.005        0.003      0.232         0.289
+                          gsdmm            5.0  0.004            0.006        0.002      0.193         0.279
+                          sbert            5.0  0.007            0.007        0.004      0.190         0.283
+                    20000 transitions      5.0  0.037            0.000        0.037        NaN           NaN
+                          gsdmm            5.0  0.007            0.000        0.007        NaN           NaN
+                          sbert            5.0  0.033            0.000        0.033        NaN           NaN
+action-level tokens 1500  alignment        5.0  0.010            0.006        0.008      0.111         0.018
+                          transitions      5.0  0.201            0.006        0.198      0.732         0.133
+                          gsdmm            5.0  0.243            0.005        0.240     -0.084         0.145
+                          sbert            5.0  0.237            0.006        0.234      0.228         0.161
+                    20000 transitions      5.0  0.206            0.000        0.206        NaN           NaN
+                          gsdmm            5.0  0.267            0.000        0.267        NaN           NaN
+                          sbert            5.0  0.250            0.000        0.250        NaN           NaN
+SUPPLEMENT DONE

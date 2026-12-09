@@ -1,0 +1,53 @@
+{
+  "dataset": "mkechinov",
+  "K": 5,
+  "N_QUALITY": 1500,
+  "SEEDS": [
+    0,
+    1,
+    2
+  ],
+  "STRIP_OUTCOME": true,
+  "MIN_LEN": 2,
+  "MAX_LEN": 37,
+  "N_GRID": [
+    500,
+    1000,
+    2000,
+    4000,
+    8000,
+    16000,
+    32000
+  ],
+  "REPEATS": 1,
+  "MAX_N": {
+    "alignment": 3000
+  },
+  "environment": {
+    "python": "3.13.18",
+    "platform": "Linux-6.18.44-fc-v1157-x86_64-with-glibc2.39",
+    "cpus": 2,
+    "encoder": "STAND-IN (no semantics)",
+    "ram_gb": 8.4,
+    "gpu": "torch not installed"
+  },
+  "params": {
+    "alignment": {
+      "metric": "normalized"
+    },
+    "transitions": {
+      "kgram_k": 2,
+      "n_init": 5
+    },
+    "gsdmm": {
+      "alpha": 0.1,
+      "beta": 0.1,
+      "n_iter": 30,
+      "term_mode": "both"
+    },
+    "sbert": {
+      "rle": true,
+      "window": null
+    }
+  }
+}

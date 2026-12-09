@@ -1,89 +1,49 @@
-# Stage 2 (transitions) - design rationale for the project documentation
+# Stage 3 (STTM + SBERT): what was built and why
 
-Purpose: record WHY each method was chosen, what it assumes, and how it is validated, so the
-scientific write-up can cite decisions instead of reconstructing them.
-Sources marked (PDF) come from the project notes; sources marked (verify) are standard references
-cited from general knowledge: check authors, year and venue before they go into the bibliography.
+Status: tested on synthetic controls. **Not yet run with real SBERT** (model download blocked in development) and **not yet run on the real parquet files**. Items marked *(verify)* are from memory or from papers that were not available.
 
-## 1. Research question this stage serves
-How do subsequence/transition representations compare with the exact-alignment baseline (Stage 1),
-and how do they behave as the number of sessions grows?
+## The idea in three lines
+A session is written as a short *text*. Two methods cluster it: **GSDMM** (a short-text topic model, one topic per session) and **SBERT** (one embedding per session, then the Stage 2 k-means). Both are described with the same two outputs and then profiled with the Stage 2 Markov chains.
 
-## 2. Architecture
-| Layer | Files | Rule |
-|---|---|---|
-| Pure functions (maths) | `kgrams.py`, `kmeans.py`, `markov.py`, `tokens.py` | no state, unit-testable |
-| Stateful class | `model.py` (`TransitionModel`) | chains the steps, exposes read-only properties |
-| Validation | `evaluation.py` (ARI, purity), `alignment/kmedoids.py` (silhouette) | shared with Stage 1 |
-| Plots | `visualization/plots.py` | matplotlib only, imported lazily |
+## Files (about 680 lines of code, most of it comments)
+| File | Job |
+|---|---|
+| `semantic/rendering.py` | session -> sentence (`viewed electronics smartphone x3, added ... to cart`); options `window`, `rle` |
+| `semantic/terms.py` | session -> bag of terms (events and event pairs) |
+| `semantic/gsdmm.py` | GSDMM written in NumPy (the STTM tool is Java) |
+| `semantic/sbert.py` | SBERT wrapper (lazy PyTorch import, each distinct text encoded once); `HashingEncoder` = offline stand-in |
+| `semantic/describe.py` | distinctive terms per cluster + sessions closest to its centre |
+| `semantic/model.py` | `SemanticNLPModel`: `fit_texts` -> `cluster(k, "sbert" or "gsdmm")` -> `describe` / `profile` / `silhouette_score` |
+| `transitions/model.py` | `assign_labels` added, so the Stage 2 Markov profile can describe any clustering |
 
-Same split as Stage 1 (`distance.py` / `aligner.py`), so both stages are used and tested the same way.
+## Decisions and reasons
+1. **Natural-language text** because SBERT was trained on ordinary sentences; this is the only place word meaning can enter.
+2. **`window` and `rle`**: mean pooling averages all words, so a long loop can hide the events that matter (Experiment 4 of the plan). The window keeps the *last* events because the outcome is decided at the end and encoders cut the end of long input (limit recalled as 256 word pieces for all-MiniLM-L6-v2 *(verify)*).
+3. **Event pairs as terms for GSDMM**: bag-of-terms models cannot see order. On the order-only control single events score ARI 0.00; pairs recover it. Pairs are the 2-grams of Stage 2.
+4. **GSDMM**: sessions are short texts; a survey on short-text topic models (Qiang et al., 2022) recommends it over LDA. It assumes one topic per session, so it is a clustering. `k` is only an upper bound; **always report the number found** (`n_clusters_found_`). The log-gamma form of its update is tested equal to the explicit product. Defaults alpha = beta = 0.1 *(verify against Yin & Wang 2014)*.
+5. **SBERT + Stage 2's spherical k-means**: one vector per session, linear in N, no N x N matrix.
+6. **`describe()`**: embedding clusters are unreadable otherwise. Distinctive terms use class-based TF-IDF *(formula recalled from BERTopic; verify)*.
+7. **Same Markov profile for every approach** (`assign_labels`, `profile(event_map=...)`): separates "better clusters" from "better descriptions". Profile at action level (`view`/`cart`) on category tokens, otherwise the chain has thousands of states.
+8. **Stand-in encoder**: a hashed bag of words with no meaning. It is both a test tool and a control: if SBERT does not beat it, word meaning added nothing. Every table prints which encoder was used.
 
-## 3. Decisions and justification
-**3.1 k-gram count vectors as session representation.** Local order is captured without pairwise
-alignment (O(L^2) per pair for Levenshtein). Wang et al. (2016, 2017) report that k-grams with counts
-clearly outperform unigrams and pure time-gap descriptions (PDF). Sparse storage because each session
-contains few of the possible grams.
-*Default k = 2* (not Wang's k = 5): their sessions are long (142M events in total), ours average about
-7 events, where k = 5 makes almost every session unique. The notebook justifies k with two controls:
-a composition control (groups differ in which events occur) and an order-only control (same events,
-reversed order). k = 1 cannot see order; larger k fragments short sessions; k = 2 works on both.
-*Boundary tokens* `<START>`/`<END>` make entry and exit ordinary grams/transitions (Zhao et al. 2015:
-entry points and exit rates are core analyst tasks, PDF). Sessions shorter than k contribute one
-shorter gram, so no session becomes an all-zero vector.
+## Left out on purpose (to keep the project small)
+LDA, BTM, HDBSCAN/UMAP, embedding-enhanced topic models, a transformer trained from scratch (SessionBERT), out-of-sample prediction. Each can be added later without changing the rest.
 
-**3.2 Cosine as default distance; angular and euclidean as alternatives.** Cosine compares the mix
-of patterns and ignores session length. Angular (arccos(cos)/(pi/2)) is a true metric. The project
-notes say "Normalized Polar or Cosine distance"; *angular is our interpretation of "polar"* (verify
-against Wang et al. 2016 before citing). Euclidean on raw counts is the length-sensitive contrast.
+## Evaluation rules this stage adds
+* ARI against truth only on controls; on real data use conversion by cluster (purchases removed *before* clustering) against random labels of the same sizes, a common-space silhouette, and agreement between approaches.
+* Give every approach the same preprocessing: with the same last-2 window Stage 2 matches the best semantic row, so the window must not be credited to the language model.
+* For the synonym control, compare with the ceiling of a synonym-blind clustering (ARI 0.57).
 
-**3.3 Two clustering routes.**
-(a) PAM / k-medoids on the k-gram distance (Kaufman & Rousseeuw, 1990, verify): identical algorithm to
-Stage 1, so any difference from Levenshtein is attributable to the distance alone (controlled
-comparison); prototypes are real sessions. Cost: N x N matrix.
-(b) Spherical k-means with k-means++ seeding (Dhillon & Modha, 2001; Arthur & Vassilvitskii, 2007;
-both verify): clusters sparse vectors directly, linear in N, no distance matrix. Cost: centres are
-averages, so there is no prototype session.
-Both are needed: (a) for fairness and interpretability, (b) for the scalability question.
+## To verify before citing
+MiniLM input limit and dimensions (model card); GSDMM defaults (Yin & Wang 2014); c-TF-IDF (Grootendorst 2022); claims attributed to Nicola-Antoniu (2024) and Bar-El et al. (2026) come from the project summary, the papers were not available.
 
-**3.4 First-order Markov chain per cluster.** Standard baseline for navigation paths (Wang et al.) and
-cluster profiling (Bar-El et al., 2026; both PDF). Interpretable probabilities; heatmaps avoid the
-"spaghetti" clutter of node-link/Sankey diagrams (Zhao et al. 2015: matrix designs raised accuracy on
-path-comparison tasks, PDF). Cheap: one pass over the events.
-Additive smoothing is optional (default 0): it keeps log-likelihoods finite when scoring unseen
-transitions, but distorts descriptive frequencies, so it is off for heatmaps.
+## Bugs fixed along the way
+`pyproject.toml` had a typo (`ddependencies`) and a duplicate `dev` key; `TransitionModel.silhouette_score()` crashed after `cluster(method="kmeans")` (regression test added).
 
-**3.5 Drop-off and entry.** Column `<END>` and row `<START>` of the transition matrix (Bar-El et al.:
-pinpoint actions that precede session termination, PDF). Rates from few observations are noisy:
-report counts next to rates.
-
-**3.6 Conversion probability (bottleneck metric).** Probability of ever reaching a target event before
-the session ends, solved as an absorbing Markov chain, (I - Q)h = b (Kemeny & Snell, 1960, verify).
-Validated by comparing the model-implied share with the empirical share per cluster.
-
-**3.7 Representative path.** Viterbi dynamic programming (Viterbi, 1967, verify) for the maximum
-log-likelihood path (Bar-El et al., PDF). Without a length bound the best path is always the shortest
-possible one (every extra event multiplies in a probability below 1), so the path must be at least the
-cluster's *median* session length, as in Bar-El et al. The path is the chain's typical journey and need
-not exist in the data.
-
-**3.8 Validation metrics.** Silhouette (Rousseeuw, 1987, verify) is internal: it judges one clustering
-against its own distances. ARI (Hubert & Arabie, 1985, verify) compares labelings, so it measures
-recovery of planted groups and agreement between methods; purity is reported with it because purity
-grows trivially with k.
-
-## 4. Experimental design for the report
-1. Controls with planted structure (Markov-generated and order-only) establish what a method CAN recover.
-2. Same sessions, same PAM, two distances (Levenshtein vs k-gram cosine): quality (ARI) and matrix time.
-3. Clustering route (b) at sizes where the N x N matrix is not allocatable (memory guard, Experiment 3).
-4. Real data judged against the controls (silhouette, uniformity of the transition matrix).
-
-## 5. Limitations to state explicitly
-* First-order chains are memoryless; higher-order chains are future work (state space grows exponentially).
-* k-grams keep order only within a window of k events.
-* Cosine does not satisfy the triangle inequality; angular does.
-* **Circularity:** clusters are built from the same transitions that are then profiled, so cluster chains
-  differ by construction. Compare with random partitions of equal sizes (done in the notebook) or, better,
-  estimate chains on held-out sessions.
-* ARI requires ground truth, available only in the controls.
-* k-means is a local optimum; use restarts. PAM is deterministic with BUILD but also a local optimum.
+## Run
+```
+python -m pytest                      # 73 tests, no internet needed
+pip install sentence-transformers     # for real SBERT
+notebooks/semantic_controls.ipynb     # controls, window test, description (13 cells)
+notebooks/semantic_realdata.ipynb     # real sessions; edit DATASET/path in the first code cell
+```

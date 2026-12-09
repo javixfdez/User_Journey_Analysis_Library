@@ -1,0 +1,53 @@
+{
+  "dataset": "RetailRocket",
+  "data_path": "../../data/processed/retailrocket_sessions.parquet",
+  "pool": 197460,
+  "K": 5,
+  "N_QUALITY": 1500,
+  "SEEDS": [
+    0,
+    1,
+    2
+  ],
+  "OUTCOME": [
+    "transaction"
+  ],
+  "MIN_LEN": 2,
+  "MAX_LEN": 19,
+  "N_GRID": [
+    250,
+    500,
+    1000,
+    2000,
+    4000,
+    8000
+  ],
+  "REPEATS": 1,
+  "MAX_N": {
+    "alignment": 3000
+  },
+  "encoder": "sentence-transformers/all-MiniLM-L6-v2",
+  "gpu": false,
+  "python": "3.12.10",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "cpus": 20,
+  "params": {
+    "alignment": {
+      "metric": "normalized"
+    },
+    "transitions": {
+      "kgram_k": 2,
+      "n_init": 5
+    },
+    "gsdmm": {
+      "alpha": 0.1,
+      "beta": 0.1,
+      "n_iter": 30,
+      "term_mode": "both"
+    },
+    "sbert": {
+      "rle": true,
+      "window": null
+    }
+  }
+}

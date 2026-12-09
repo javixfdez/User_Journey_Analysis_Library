@@ -1,0 +1,25 @@
+Metadata-Version: 2.4
+Name: journey_analyzer
+Version: 1.0
+Summary: Similarity analysis of user journeys from event logs
+Requires-Python: >=3.9
+Requires-Dist: numpy
+Requires-Dist: scipy
+Provides-Extra: viz
+Requires-Dist: matplotlib; extra == "viz"
+Provides-Extra: semantic
+Requires-Dist: sentence-transformers; extra == "semantic"
+Provides-Extra: benchmark
+Requires-Dist: pandas; extra == "benchmark"
+Requires-Dist: psutil; extra == "benchmark"
+Requires-Dist: matplotlib; extra == "benchmark"
+Requires-Dist: pyarrow; extra == "benchmark"
+Requires-Dist: jinja2; extra == "benchmark"
+Requires-Dist: ipykernel; extra == "benchmark"
+Requires-Dist: sentence-transformers; extra == "benchmark"
+Provides-Extra: dev
+Requires-Dist: pytest>=7.0; extra == "dev"
+Requires-Dist: pytest-cov>=4.0; extra == "dev"
+Requires-Dist: matplotlib; extra == "dev"
+Requires-Dist: pandas; extra == "dev"
+Requires-Dist: psutil; extra == "dev"

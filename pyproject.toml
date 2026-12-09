@@ -11,15 +11,16 @@ dependencies = ["numpy", "scipy"]
 
 [project.optional-dependencies]
 viz = ["matplotlib"]
-# Stage 3 (semantic). scikit-learn: LDA + HDBSCAN. sentence-transformers: SBERT (pulls torch).
-# umap-learn is only needed for the optional UMAP + HDBSCAN route.
-semantic = ["scikit-learn>=1.3", "sentence-transformers"]
-umap = ["umap-learn"]
+# Stage 3 (semantic). sentence-transformers: SBERT (pulls torch).
+semantic = ["sentence-transformers"]
+# Benchmark: pandas for tables, psutil for peak-memory measurement.
+benchmark = ["pandas", "psutil", "matplotlib", "pyarrow", "jinja2", "ipykernel", "sentence-transformers"]
 dev = [
     "pytest>=7.0",
     "pytest-cov>=4.0",
     "matplotlib",
-    "scikit-learn>=1.3",
+    "pandas",
+    "psutil",
 ]
 
 [tool.setuptools.packages.find]
